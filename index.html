@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Track" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <title>Track — Personal Dashboard</title>
+</head>
+<body>
+  <!-- Setup overlay (shown when no token configured) -->
+  <div id="setup" class="setup hidden" aria-hidden="true">
+    <div class="setup-card">
+      <h1>Connect to GitHub Gist</h1>
+      <p class="muted">
+        Your dashboard data lives in a private Gist so iPhone and browser stay in sync.
+        Create a <b>fine-grained personal access token</b> with <b>Gists: Read &amp; write</b> scope only.
+      </p>
+      <ol class="muted small">
+        <li>Open GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token.</li>
+        <li>Resource owner: yourself. Permissions → Account → Gists: Read &amp; write. Save.</li>
+        <li>Paste the token below. (Stored only in this device's localStorage.)</li>
+      </ol>
+      <label class="field">
+        <span>GitHub PAT</span>
+        <input type="password" id="setup-token" placeholder="github_pat_…" autocomplete="off" spellcheck="false" />
+      </label>
+      <label class="field">
+        <span>Existing Gist ID <span class="muted">(optional — leave blank to create a new one)</span></span>
+        <input type="text" id="setup-gist" placeholder="e.g. 9f3c4b1a…" autocomplete="off" spellcheck="false" />
+      </label>
+      <div class="row">
+        <button id="setup-save" class="btn primary">Connect</button>
+        <button id="setup-skip" class="btn ghost">Skip for now (local-only)</button>
+      </div>
+      <p id="setup-msg" class="msg" role="status"></p>
+    </div>
+  </div>
+
+  <!-- App shell -->
+  <div id="app" class="app hidden">
+    <aside class="sidebar">
+      <header class="brand">
+        <span class="brand-mark"></span>
+        <div>
+          <h1>Track</h1>
+          <p class="muted small" id="today-label"></p>
+        </div>
+      </header>
+
+      <section class="pulse">
+        <h2 class="section-title">Today</h2>
+        <div id="pulse-list" class="pulse-list"></div>
+      </section>
+
+      <section class="quick">
+        <h2 class="section-title">Quick add</h2>
+        <div class="quick-grid">
+          <button class="chip" data-quick="habit">＋ Habit tick</button>
+          <button class="chip" data-quick="study">＋ Study hours</button>
+          <button class="chip" data-quick="trade">＋ Equity</button>
+          <button class="chip" data-quick="spend">＋ Expense</button>
+          <button class="chip" data-quick="body">＋ Body</button>
+          <button class="chip" data-quick="workout">＋ Workout</button>
+          <button class="chip" data-quick="book">＋ Book</button>
+          <button class="chip" data-quick="counter">＋ Counter</button>
+        </div>
+      </section>
+
+      <footer class="sync">
+        <div class="sync-row">
+          <span class="dot" id="sync-dot"></span>
+          <span id="sync-status" class="small muted">Not connected</span>
+        </div>
+        <div class="sync-actions">
+          <button id="sync-pull" class="btn tiny">Pull</button>
+          <button id="sync-push" class="btn tiny">Push</button>
+          <button id="sync-settings" class="btn tiny ghost">Settings</button>
+        </div>
+      </footer>
+    </aside>
+
+    <main class="main">
+      <div class="cards" id="cards"></div>
+    </main>
+  </div>
+
+  <!-- Modal (single, reused by all forms) -->
+  <div id="modal" class="modal hidden" aria-hidden="true">
+    <div class="modal-card">
+      <header class="modal-head">
+        <h3 id="modal-title">…</h3>
+        <button id="modal-close" class="btn tiny ghost" aria-label="Close">✕</button>
+      </header>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
