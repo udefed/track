@@ -1,7 +1,7 @@
 // Main app: boot, render loop, Gist sync, setup flow, quick-add wiring.
 
 import { $, el, longDate, debounce } from './lib/util.js';
-import { loadLocal, getState, getSync, setSync, replaceState, onChange, commit } from './lib/state.js';
+import { loadLocal, getState, getSync, setSync, replaceState, onChange, commit, getAnthropicKey, setAnthropicKey } from './lib/state.js';
 import * as gist from './lib/gist.js';
 import { initModal, openModal, closeModal, form } from './lib/modal.js';
 
@@ -13,9 +13,11 @@ import * as Spending from './sections/spending.js';
 import * as Body from './sections/body.js';
 import * as Workouts from './sections/workouts.js';
 import * as Goals from './sections/goals.js';
+import * as Food from './sections/food.js';
 
 const SECTIONS = [
   ['trading', Trading],
+  ['food', Food],
   ['study', Study],
   ['spending', Spending],
   ['habits', Habits],
@@ -27,7 +29,7 @@ const SECTIONS = [
 
 const QUICK = {
   habit: Habits, study: Study, trade: Trading, book: Books,
-  spend: Spending, body: Body, workout: Workouts, counter: Goals,
+  spend: Spending, body: Body, workout: Workouts, counter: Goals, food: Food,
 };
 
 // ─── Sync orchestrator ─────────────────────────────────────────
@@ -168,9 +170,11 @@ const wireSync = () => {
     const f = form([
       { name: 'token', label: 'GitHub PAT', type: 'password', value: cfg.token || '' },
       { name: 'gistId', label: 'Gist ID', value: cfg.gistId || '' },
+      { name: 'anthropicKey', label: 'Anthropic API key (for AI features)', type: 'password', value: getAnthropicKey() },
     ], {
       submitLabel: 'Save',
-      onSubmit: ({ token, gistId }) => {
+      onSubmit: ({ token, gistId, anthropicKey }) => {
+        setAnthropicKey(anthropicKey);
         if (!token) {
           setSync(null);
           setSyncStatus(null, 'Local only');

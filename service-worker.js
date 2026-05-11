@@ -1,7 +1,7 @@
 // Tiny service worker — caches the app shell so the PWA opens offline.
 // Data (Gist sync) still requires network.
 
-const CACHE = 'track-shell-v1';
+const CACHE = 'track-shell-v2';
 const SHELL = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const SHELL = [
   './lib/gist.js',
   './lib/charts.js',
   './lib/modal.js',
+  './lib/anthropic.js',
   './sections/habits.js',
   './sections/study.js',
   './sections/trading.js',
@@ -21,6 +22,7 @@ const SHELL = [
   './sections/body.js',
   './sections/workouts.js',
   './sections/goals.js',
+  './sections/food.js',
   './icons/icon.svg',
 ];
 
@@ -39,8 +41,8 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // Never cache GitHub API (data must be fresh)
-  if (url.hostname.includes('api.github.com')) return;
+  // Never cache GitHub or Anthropic APIs (data must be fresh; cross-origin)
+  if (url.hostname.includes('api.github.com') || url.hostname.includes('api.anthropic.com')) return;
 
   e.respondWith(
     caches.match(req).then((cached) => {
